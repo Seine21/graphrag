@@ -24,6 +24,15 @@ from graphrag.index.operations.build_noun_graph.np_extractors.stop_words import 
     EN_STOP_WORDS,
 )
 
+# -------------------------- 新增：Neo4j 默认配置 --------------------------
+NEO4J_DEFAULTS = {
+    "uri": "bolt://localhost:7689",  # Neo4j 默认连接地址（bolt协议+本地默认端口）
+    "user": "neo4j",                 # Neo4j 默认用户名
+    "password": "starter2333",          # Neo4j 默认初始密码（需用户后续自行修改）
+    "enabled": False                 # 默认禁用Neo4j同步功能（避免不必要的连接尝试）
+}
+# --------------------------------------------------------------------------
+
 DEFAULT_OUTPUT_BASE_DIR = "output"
 DEFAULT_CHAT_MODEL_ID = "default_chat_model"
 DEFAULT_CHAT_MODEL_TYPE = ModelType.OpenAIChat
@@ -436,6 +445,9 @@ class GraphRagConfigDefaults:
     vector_store: dict[str, VectorStoreDefaults] = field(
         default_factory=lambda: {DEFAULT_VECTOR_STORE_ID: VectorStoreDefaults()}
     )
+    # -------------------------- 新增：将Neo4j默认配置加入GraphRAG总配置 --------------------------
+    neo4j: dict = field(default_factory=lambda: NEO4J_DEFAULTS)
+    # ------------------------------------------------------------------------------------------
     workflows: None = None
 
 

@@ -1,0 +1,149 @@
+### 本配置文件包含必须设置的核心默认值，以及一些常见的可选设置。
+### 完整可用的设置列表请参见：https://microsoft.github.io/graphrag/config/yaml/
+
+### 大语言模型设置 ###
+models:
+  default_chat_model:
+    type: openai_chat # 或 azure_openai_chat
+    api_base: "https://dashscope.aliyuncs.com/compatible-mode/v1"  # 通义千问API地址
+    auth_type: api_key # 或 azure_managed_identity
+    api_key: "sk-c89c97331a534b0da7542a100dc91bc0"# 在.env文件中设置
+    model: qwen-turbo-0624  # 通义千问模型
+    encoding_model: cl100k_base
+    model_supports_json: false  # 模型不支持JSON输出
+    tokeniser: "cl100k_base"  # 显式指定编码器
+    max_tokens: 2000  # 最大响应token数
+    concurrent_requests: 1  # 并发请求数
+    tokens_per_minute: 30000  # 每分钟token限制
+    requests_per_minute: 30  # 每分钟请求数限制
+    top_p: 0.99  # 采样概率阈值
+    max_retries: 3  # 最大重试次数
+    max_retry_wait: 10  # 最大重试等待时间
+    sleep_on_rate_limit_recommendation: true  # 遵循速率限制建议
+    async_mode: threaded # 或 asyncio
+    retry_strategy: native
+
+  # 更新为text-embedding-v4
+  default_embedding_model:
+    type: openai_embedding # 或 azure_openai_embedding
+    auth_type: api_key # 或 azure_managed_identity
+    api_base: "https://dashscope.aliyuncs.com/compatible-mode/v1"  # 通义千问API地址
+    api_key: "sk-32e8a50b390e47529c81dee269d958d0"
+    model: text-embedding-v4  # 更新为v4版本
+    encoding_model: "cl100k_base"
+    model_supports_json: true  # v4支持JSON输出
+    concurrent_requests: 1
+    async_mode: threaded # 或 asyncio
+    retry_strategy: native
+    max_retries: 3
+    tokens_per_minute: null
+    requests_per_minute: null
+
+### 输入设置 ###
+input:
+  storage:
+    type: file # 或 blob
+    base_dir: "input"
+  file_type: text # [csv, text, json]
+
+chunks:
+  size: 1200
+  overlap: 100
+  group_by_columns: [id]
+
+### 输出/存储设置 ###
+output:
+  type: file # [file, blob, cosmosdb]
+  base_dir: "output"
+
+cache:
+  type: file # [file, blob, cosmosdb]
+  base_dir: "cache"
+
+reporting:
+  type: file # [file, blob]
+  base_dir: "logs"
+
+vector_store:
+  default_vector_store:
+    type: lancedb
+    db_uri: output\lancedb
+    container_name: default
+    overwrite: True
+
+### 工作流设置 ###
+embed_text:
+  model_id: default_embedding_model
+  vector_store_id: default_vector_store
+
+extract_graph:
+  model_id: default_chat_model
+  prompt: "prompts/extract_graph.txt"
+  entity_types: [organization,person,geo,event]
+  max_gleanings: 1
+
+summarize_descriptions:
+  model_id: default_chat_model
+  prompt: "prompts/summarize_descriptions.txt"
+  max_length: 500
+
+extract_graph_nlp:
+  text_analyzer:
+    extractor_type: regex_english
+  async_mode: threaded
+
+cluster_graph:
+  max_cluster_size: 10
+
+extract_claims:
+  enabled: false
+  model_id: default_chat_model
+  prompt: "prompts/extract_claims.txt"
+  description: "Any claims or facts that could be relevant to information discovery."
+  max_gleanings: 1
+
+community_reports:
+  model_id: default_chat_model
+  graph_prompt: "prompts/community_report_graph.txt"
+  text_prompt: "prompts/community_report_text.txt"
+  max_length: 2000
+  max_input_length: 8000
+
+embed_graph:
+  enabled: false
+
+umap:
+  enabled: false
+
+snapshots:
+  graphml: false
+  embeddings: false
+
+### 查询设置 ###
+local_search:
+  chat_model_id: default_chat_model
+  embedding_model_id: default_embedding_model
+  prompt: "prompts/local_search_system_prompt.txt"
+
+global_search:
+  chat_model_id: default_chat_model
+  map_prompt: "prompts/global_search_map_system_prompt.txt"
+  reduce_prompt: "prompts/global_search_reduce_system_prompt.txt"
+  knowledge_prompt: "prompts/global_search_knowledge_system_prompt.txt"
+
+drift_search:
+  chat_model_id: default_chat_model
+  embedding_model_id: default_embedding_model
+  prompt: "prompts/drift_search_system_prompt.txt"
+  reduce_prompt: "prompts/drift_search_reduce_prompt.txt"
+
+basic_search:
+  chat_model_id: default_chat_model
+  embedding_model_id: default_embedding_model
+  prompt: "prompts/basic_search_system_prompt.txt"
+
+  neo4j:
+    enabled: true
+    uri: "bolt://localhost:7689"
+    user: "neo4j"
+    password: "starter2333"

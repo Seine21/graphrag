@@ -261,3 +261,7 @@ asyncio_default_fixture_loop_scope = "function"
 asyncio_mode = "auto"
 timeout = 1000
 env_files = [".env"]
+[dependency-groups]
+dev = [
+    "poethepoet (>=0.37.0,<0.38.0)"
+]

@@ -144,9 +144,9 @@ def _parse(file_extension: str, contents: str) -> dict[str, Any]:
 
 
 def load_config(
-    root_dir: Path,
-    config_filepath: Path | None = None,
-    cli_overrides: dict[str, Any] | None = None,
+        root_dir: Path,
+        config_filepath: Path | None = None,
+        cli_overrides: dict[str, Any] | None = None,
 ) -> GraphRagConfig:
     """Load configuration from a file.
 
@@ -188,4 +188,22 @@ def load_config(
     config_data = _parse(config_extension, config_text)
     if cli_overrides:
         _apply_overrides(config_data, cli_overrides)
+
+    # 处理Neo4j配置（从环境变量读取并覆盖）
+    neo4j_config = config_data.get("neo4j", {})
+    # 处理URI
+    neo4j_config["uri"] = os.getenv("NEO4J_URI", neo4j_config.get("uri"))
+    # 处理用户名
+    neo4j_config["user"] = os.getenv("NEO4J_USER", neo4j_config.get("user"))
+    # 处理密码
+    neo4j_config["password"] = os.getenv("NEO4J_PASSWORD", neo4j_config.get("password"))
+    # 处理启用状态（环境变量为字符串，需转换为布尔值）
+    neo4j_enabled_env = os.getenv("NEO4J_ENABLED")
+    if neo4j_enabled_env is not None:
+        neo4j_config["enabled"] = neo4j_enabled_env.lower() in ("true", "1", "yes")
+    else:
+        neo4j_config["enabled"] = neo4j_config.get("enabled", False)
+    # 将处理后的配置放回config_data
+    config_data["neo4j"] = neo4j_config
+
     return create_graphrag_config(config_data, root_dir=str(root))
