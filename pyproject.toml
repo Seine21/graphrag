@@ -263,5 +263,5 @@ timeout = 1000
 env_files = [".env"]
 [dependency-groups]
 dev = [
-    "poethepoet (>=0.37.0,<0.38.0)"
+    "poethepoet (>=0.37.0,<0.39.0)"
 ]
